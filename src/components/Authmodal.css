@@ -636,22 +636,102 @@
    ========================================================================== */
 
 @media (max-width: 720px) {
+  .auth-modal-overlay {
+    align-items: center;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .auth-modal {
-    grid-template-columns: 1fr;
-    height: min(88vh, 720px);
-    max-height: 92vh;
-    overflow: hidden;      /* was overflow-y: auto on the whole modal */
+    display: flex;
+    width: min(100%, 460px);
+    height: min(760px, calc(100dvh - 24px));
+    min-height: 0;
+    max-height: calc(100dvh - 24px);
+    flex-direction: column;
+    border-radius: 22px;
+    overflow: hidden;
   }
 
   .auth-modal__illustration {
-    height: 200px;         /* fixed on mobile too, not min-height */
-    padding: 28px 24px;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 clamp(150px, 25dvh, 178px);
+    padding: 16px 20px 14px;
+  }
+
+  .auth-modal__eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .auth-modal__marker-heading {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1;
+  }
+
+  .auth-modal__illustration-sub {
+    max-width: 30ch;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.35;
   }
 
   .auth-modal__form-panel {
-    height: calc(100% - 200px);
-    padding: 32px 24px 36px;
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 20px 22px max(22px, env(safe-area-inset-bottom));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .auth-modal__close {
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .auth-modal__tabs {
+    margin-bottom: 20px;
+  }
+
+  .auth-modal__tab {
+    min-height: 44px;
+  }
+
+  .auth-modal__heading {
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.15;
+  }
+
+  .auth-modal__subheading {
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .auth-modal__divider {
+    margin: 14px 0;
+  }
+
+  .auth-modal__form {
+    gap: 12px;
+  }
+
+  .auth-modal__input {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+
+  .auth-modal__submit {
+    min-height: 48px;
+  }
+
+  .auth-modal__switch {
+    margin-top: 16px;
   }
 }
 

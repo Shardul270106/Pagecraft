@@ -78,6 +78,8 @@
 }
 
 .mockup-frame__mobile-preview {
+  position: relative;
+  z-index: 1;
   display: grid;
   height: 100%;
   min-height: 380px;
@@ -85,6 +87,18 @@
   justify-items: center;
   gap: 16px;
   padding: 18px;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.mockup-frame__mobile-preview.is-covered { opacity: 0; pointer-events: none; }
+
+.mockup-frame__spline--mobile {
+  position: absolute !important;
+  z-index: 2;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .mockup-mobile-browser {
@@ -126,13 +140,23 @@
   }
 
   .mockup-frame__fallback {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    height: 100%;
     min-height: 380px;
+    background: var(--surface-canvas);
   }
 
   .mockup-frame__badge-cover {
-    width: 130px;
+    right: 8px;
+    bottom: 18px;
+    width: 150px;
     height: 44px;
+    background-color: var(--surface-canvas, #f6f5f1);
+    background-image: none;
   }
 
   .mockup-frame__mobile-preview { min-height: 380px; }
+  .mockup-frame__spline--mobile { min-height: 380px; }
 }

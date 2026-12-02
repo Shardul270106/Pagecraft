@@ -139,6 +139,7 @@ export default function ProductMockup() {
   );
   const [webGLAvailable, setWebGLAvailable] = useState(null);
   const [showSpline, setShowSpline] = useState(false);
+  const [splineLoaded, setSplineLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   /* Keep the mobile landing preview independent of WebGL. */
@@ -150,30 +151,46 @@ export default function ProductMockup() {
   }, []);
 
   useEffect(() => {
-    if (isMobile) {
-      setFailed(false);
-      setWebGLAvailable(null);
-      setShowSpline(false);
-      return undefined;
-    }
-
     let mounted = true;
-    const available = checkWebGL();
-    setWebGLAvailable(available);
     setFailed(false);
+    setSplineLoaded(false);
+    setShowSpline(false);
 
-    if (!available) {
-      setFailed(true);
-      return () => { mounted = false; };
+    let timer;
+    let observer;
+
+    const initializeSpline = () => {
+      if (!mounted) return;
+
+      const available = checkWebGL();
+      setWebGLAvailable(available);
+
+      if (!available) {
+        setFailed(true);
+        return;
+      }
+
+      /* Defer WebGL work until the mobile preview is close to view. */
+      timer = setTimeout(() => {
+        if (mounted) setShowSpline(true);
+      }, isMobile ? 180 : 300);
+    };
+
+    if (isMobile && sceneRef.current && "IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          initializeSpline();
+        }
+      }, { rootMargin: "180px 0px" });
+      observer.observe(sceneRef.current);
+    } else {
+      initializeSpline();
     }
-
-    /* Let the page settle before initializing the 3D scene. */
-    const timer = setTimeout(() => {
-      if (mounted) setShowSpline(true);
-    }, 300);
 
     return () => {
       mounted = false;
+      observer?.disconnect();
       clearTimeout(timer);
     };
   }, [isMobile]);
@@ -184,6 +201,7 @@ export default function ProductMockup() {
   const retrySpline = () => {
     setFailed(false);
     setShowSpline(false);
+    setSplineLoaded(false);
 
     /*
      * Give Chrome time to release the previous WebGL
@@ -209,6 +227,7 @@ export default function ProductMockup() {
     console.error("Spline failed:", error);
 
     setShowSpline(false);
+    setSplineLoaded(false);
     setFailed(true);
   };
 
@@ -218,8 +237,8 @@ export default function ProductMockup() {
         className="mockup-frame__scene"
         ref={sceneRef}
       >
-        {isMobile ? (
-          <div className="mockup-frame__mobile-preview" role="img" aria-label="Preview of a portfolio website on a phone">
+        {isMobile && (
+          <div className={`mockup-frame__mobile-preview${splineLoaded ? " is-covered" : ""}`} role="img" aria-label="Preview of a portfolio website on a phone">
             <div className="mockup-mobile-browser">
               <div className="mockup-mobile-browser__top"><span /><span /><span /></div>
               <div className="mockup-mobile-page">
@@ -234,7 +253,9 @@ export default function ProductMockup() {
             </div>
             <span className="mockup-mobile-caption">A portfolio that fits every screen</span>
           </div>
-        ) : (
+        )}
+
+        {!isMobile && (
           <>
         {/* WebGL check */}
         {webGLAvailable === null && <SplineLoading />}
@@ -264,8 +285,24 @@ export default function ProductMockup() {
           </>
         )}
 
+        {isMobile && failed && <SplineFallback retry={retrySpline} />}
+
+        {!failed && webGLAvailable && showSpline && isMobile && (
+          <SplineErrorBoundary onError={handleSplineError}>
+            <Suspense fallback={null}>
+              <Spline
+                scene={SPLINE_SCENE}
+                className="mockup-frame__spline--mobile"
+                onLoad={() => setSplineLoaded(true)}
+                renderOnDemand
+                style={{ width: "100%", height: "100%", display: "block" }}
+              />
+            </Suspense>
+          </SplineErrorBoundary>
+        )}
+
         {/* Spline attribution cover */}
-        {!isMobile && <div className="mockup-frame__badge-cover" />}
+        {(!isMobile || splineLoaded) && <div className="mockup-frame__badge-cover" />}
       </div>
     </section>
   );
